@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PERFIN — Admin Control Center & Visitor Log</title>
+  <meta name="description" content="Admin Dashboard and Visitor Monitoring System for FinanceFlow / PERFIN" />
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Base & Admin Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+
+<body>
+
+  <!-- Animated Background -->
+  <div class="bg-wrap">
+    <canvas id="meshCanvas"></canvas>
+    <div class="bg-overlay"></div>
+  </div>
+
+  <!-- ADMIN AUTH LOGIN MODAL (Gated) -->
+  <div class="admin-modal-overlay active" id="adminAuthModal">
+    <div class="admin-modal-card">
+      <div class="modal-header">
+        <div class="modal-icon-wrap">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+        <h2>Admin Authentication</h2>
+        <p style="color: var(--text-sec); font-size: 0.88rem; margin-top: 4px;">
+          Access Visitor Logs & Site Management
+        </p>
+      </div>
+
+      <div class="demo-credentials-box">
+        <div>
+          <strong>Required Admin Credentials:</strong><br />
+          <span>Username: <strong>admin</strong> | Password: <strong>admin123</strong></span>
+        </div>
+        <button type="button" class="btn-fill-demo" onclick="fillAdminCredentials()">Fill Credentials</button>
+      </div>
+
+      <form id="adminLoginForm" onsubmit="handleAdminLogin(event)">
+        <div class="admin-form-group">
+          <label for="adminUser"><i class="fa-solid fa-user"></i> Admin Username</label>
+          <input type="text" id="adminUser" placeholder="Enter username (admin)" required autocomplete="username" />
+        </div>
+
+        <div class="admin-form-group">
+          <label for="adminPass"><i class="fa-solid fa-key"></i> Admin Password</label>
+          <input type="password" id="adminPass" placeholder="Enter password (admin123)" required autocomplete="current-password" />
+        </div>
+
+        <div class="error-msg" id="adminLoginError" style="margin-bottom: 14px;"></div>
+
+        <button type="submit" class="submit-btn" style="width: 100%; margin-top: 6px;">
+          <span>Unlock Admin Panel</span>
+          <i class="fa-solid fa-lock-open"></i>
+        </button>
+
+        <p style="text-align: center; margin-top: 16px; font-size: 0.85rem;">
+          <a href="index.html" style="color: var(--text-sec); text-decoration: none;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Main Site
+          </a>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD (Hidden until authenticated) -->
+  <div class="admin-wrapper" id="adminDashboard" style="display: none;">
+
+    <!-- Top Admin Header -->
+    <header class="admin-navbar">
+      <div class="admin-brand">
+        <div class="brand-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <div>
+          <span class="brand-label" style="font-size: 1.2rem;">PER<strong>FIN</strong></span>
+          <span class="admin-badge">ADMIN PORTAL</span>
+        </div>
+      </div>
+
+      <div class="admin-status-indicator">
+        <span class="dot-live"></span>
+        <span>Visitor Monitoring: <strong>ACTIVE</strong></span>
+        <span style="opacity: 0.4;">|</span>
+        <span id="liveClock" style="font-size: 0.8rem; color: #bae6fd;">--:--:--</span>
+      </div>
+
+      <div class="admin-actions">
+        <a href="index.html" class="btn-admin-nav" target="_blank" title="Open Public Website">
+          <i class="fa-solid fa-globe"></i> Visit Site
+        </a>
+        <a href="dashboard.html" class="btn-admin-nav" target="_blank" title="Open User Dashboard">
+          <i class="fa-solid fa-wallet"></i> User View
+        </a>
+        <button class="btn-admin-nav btn-admin-logout" onclick="logoutAdmin()">
+          <i class="fa-solid fa-power-off"></i> Logout
+        </button>
+      </div>
+    </header>
+
+    <!-- Overview Stats Grid -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-info">
+          <span>TOTAL SITE VISITORS</span>
+          <h3 id="statTotalVisitors">0</h3>
+        </div>
+        <div class="stat-icon blue">
+          <i class="fa-solid fa-users"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span>ACTIVE REGISTERED USERS</span>
+          <h3 id="statTotalUsers">0</h3>
+        </div>
+        <div class="stat-icon emerald">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span>ENTRIES TODAY</span>
+          <h3 id="statTodayEntries">0</h3>
+        </div>
+        <div class="stat-icon purple">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-info">
+          <span>SECURITY STATUS</span>
+          <h3 style="color: var(--admin-emerald); font-size: 1.4rem;">SECURE</h3>
+        </div>
+        <div class="stat-icon amber">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="admin-tab-bar">
+      <button class="admin-tab-btn active" id="tabBtnVisitors" onclick="switchAdminTab('visitors')">
+        <i class="fa-solid fa-list-check"></i> Visitor Tracking Logs
+      </button>
+      <button class="admin-tab-btn" id="tabBtnUsers" onclick="switchAdminTab('users')">
+        <i class="fa-solid fa-users-gear"></i> User Accounts (<span id="userCountBadge">0</span>)
+      </button>
+      <button class="admin-tab-btn" id="tabBtnSystem" onclick="switchAdminTab('system')">
+        <i class="fa-solid fa-sliders"></i> Security & Tools
+      </button>
+    </nav>
+
+    <!-- PANEL 1: VISITOR TRACKING LOGS -->
+    <section class="admin-panel active" id="panelVisitors">
+      <div class="panel-header">
+        <h2>
+          <i class="fa-solid fa-eye" style="color: var(--admin-accent);"></i>
+          Real-Time Site Entry & Visitor Logs
+        </h2>
+        <div class="table-controls">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="visitorSearch" placeholder="Search IP, Email, Action..." oninput="renderVisitorLogs()" />
+          </div>
+
+          <select class="filter-select" id="pageFilter" onchange="renderVisitorLogs()">
+            <option value="ALL">All Pages</option>
+            <option value="index.html">index.html (Auth Page)</option>
+            <option value="dashboard.html">dashboard.html (User App)</option>
+            <option value="admin.html">admin.html (Admin Portal)</option>
+          </select>
+
+          <button class="btn-admin-nav" onclick="addMockVisitor()" title="Simulate someone entering the site right now">
+            <i class="fa-solid fa-plus"></i> Simulate Visitor
+          </button>
+          <button class="btn-admin-nav" onclick="exportLogsCSV()" title="Download CSV">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Visitor ID</th>
+              <th>User / Email</th>
+              <th>IP Address</th>
+              <th>Device & OS</th>
+              <th>Page Visited</th>
+              <th>Action Taken</th>
+              <th>Inspect</th>
+            </tr>
+          </thead>
+          <tbody id="visitorLogsTableBody">
+            <!-- Populated dynamically by admin.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 2: USER ACCOUNTS MANAGEMENT -->
+    <section class="admin-panel" id="panelUsers">
+      <div class="panel-header">
+        <h2>
+          <i class="fa-solid fa-user-gear" style="color: var(--admin-emerald);"></i>
+          Registered User Accounts Management
+        </h2>
+        <div class="table-controls">
+          <div class="search-input-wrap">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="userSearch" placeholder="Search user name or email..." oninput="renderUserAccounts()" />
+          </div>
+          <button class="btn-admin-nav" onclick="promptAddUser()">
+            <i class="fa-solid fa-user-plus"></i> Add User
+          </button>
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>User Name</th>
+              <th>Email Address</th>
+              <th>Phone</th>
+              <th>Currency</th>
+              <th>Joined Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="userAccountsTableBody">
+            <!-- Populated dynamically by admin.js -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 3: SECURITY & SYSTEM -->
+    <section class="admin-panel" id="panelSystem">
+      <div class="panel-header">
+        <h2>
+          <i class="fa-solid fa-server" style="color: var(--admin-purple);"></i>
+          System Diagnostics & Log Controls
+        </h2>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+        <div style="background: rgba(15,17,23,0.6); padding: 20px; border-radius: 12px; border: 1px solid var(--admin-border);">
+          <h3 style="margin-bottom: 12px; font-size: 1.1rem; color: #38bdf8;">
+            <i class="fa-solid fa-database"></i> Storage Metrics
+          </h3>
+          <p style="font-size: 0.9rem; color: var(--text-sec); margin-bottom: 8px;">
+            Total Visitor Entries Logged: <strong id="diagLogCount" style="color: var(--text);">0</strong>
+          </p>
+          <p style="font-size: 0.9rem; color: var(--text-sec); margin-bottom: 8px;">
+            Total Registered Users in DB: <strong id="diagUserCount" style="color: var(--text);">0</strong>
+          </p>
+          <p style="font-size: 0.9rem; color: var(--text-sec); margin-bottom: 16px;">
+            Admin Credentials: <strong style="color: #34d399;">admin / admin123</strong>
+          </p>
+          <button class="btn-admin-nav btn-admin-logout" onclick="clearAllVisitorLogs()" style="width: 100%; justify-content: center;">
+            <i class="fa-solid fa-trash"></i> Clear All Visitor Logs
+          </button>
+        </div>
+
+        <div style="background: rgba(15,17,23,0.6); padding: 20px; border-radius: 12px; border: 1px solid var(--admin-border);">
+          <h3 style="margin-bottom: 12px; font-size: 1.1rem; color: #a855f7;">
+            <i class="fa-solid fa-shield-virus"></i> Security Configuration
+          </h3>
+          <ul style="list-style: none; font-size: 0.88rem; color: var(--text-sec); line-height: 1.8;">
+            <li><i class="fa-solid fa-circle-check" style="color: #34d399;"></i> Real-Time Entry Interceptor Enabled</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #34d399;"></i> IP & User-Agent Detection Active</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #34d399;"></i> Admin Session Encrypted Token Active</li>
+            <li><i class="fa-solid fa-circle-check" style="color: #34d399;"></i> Export Logs to CSV / JSON Support</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- end admin-wrapper -->
+
+  <!-- LOG INSPECTION MODAL -->
+  <div class="admin-modal-overlay" id="logInspectModal">
+    <div class="admin-modal-card" style="max-width: 560px;">
+      <div class="modal-header">
+        <div class="modal-icon-wrap" style="background: linear-gradient(135deg, #a855f7, #6366f1);">
+          <i class="fa-solid fa-magnifying-glass-location"></i>
+        </div>
+        <h2>Visitor Entry Details</h2>
+      </div>
+
+      <div id="logInspectContent" style="background: #0f1117; padding: 16px; border-radius: 8px; font-family: monospace; font-size: 0.82rem; color: #38bdf8; max-height: 320px; overflow-y: auto; white-space: pre-wrap; margin-bottom: 20px; border: 1px solid var(--admin-border);">
+        <!-- JSON details will be inserted here -->
+      </div>
+
+      <button type="button" class="submit-btn" onclick="closeInspectModal()" style="width: 100%;">
+        Close Inspector
+      </button>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/tracker.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    /* Background Canvas Animation */
+    (function () {
+      const canvas = document.getElementById('meshCanvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      let W, H, dots = [];
+      const COLORS = ['#38bdf8', '#818cf8', '#34d399', '#a855f7'];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      function initDots() {
+        dots = [];
+        for (let i = 0; i < 50; i++) {
+          dots.push({
+            x: Math.random() * W,
+            y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            r: Math.random() * 2 + 1,
+            color: COLORS[Math.floor(Math.random() * COLORS.length)]
+          });
+        }
+      }
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        dots.forEach(d => {
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = d.color + '77';
+          ctx.fill();
+          d.x += d.vx; d.y += d.vy;
+          if (d.x < 0 || d.x > W) d.vx *= -1;
+          if (d.y < 0 || d.y > H) d.vy *= -1;
+        });
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', () => { resize(); initDots(); });
+      resize(); initDots(); draw();
+    })();
+  </script>
+</body>
+
+</html>

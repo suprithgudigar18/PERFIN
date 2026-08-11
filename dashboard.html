@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — FinanceFlow</title>
+  <meta name="description" content="FinanceFlow Dashboard — Track income, expenses, budgets and savings goals in one place." />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-logo-sm"><i class="fa-solid fa-chart-line"></i></div>
+    <span class="brand-txt">Finance<span>Flow</span></span>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Main</div>
+    <a href="#" class="nav-item active" data-page="overview" onclick="navigateTo('overview', this)">
+      <i class="fa-solid fa-gauge-high"></i>
+      <span>Overview</span>
+      <div class="nav-badge active-dot"></div>
+    </a>
+    <a href="#" class="nav-item" data-page="income" onclick="navigateTo('income', this)">
+      <i class="fa-solid fa-arrow-trend-up"></i>
+      <span>Income</span>
+    </a>
+    <a href="#" class="nav-item" data-page="expenses" onclick="navigateTo('expenses', this)">
+      <i class="fa-solid fa-arrow-trend-down"></i>
+      <span>Expenses</span>
+    </a>
+    <a href="#" class="nav-item" data-page="budget" onclick="navigateTo('budget', this)">
+      <i class="fa-solid fa-sliders"></i>
+      <span>Budget</span>
+    </a>
+
+    <div class="nav-section-label">Savings</div>
+    <a href="#" class="nav-item" data-page="goals" onclick="navigateTo('goals', this)">
+      <i class="fa-solid fa-bullseye"></i>
+      <span>Goals</span>
+    </a>
+    <a href="#" class="nav-item" data-page="investments" onclick="navigateTo('investments', this)">
+      <i class="fa-solid fa-coins"></i>
+      <span>Investments</span>
+    </a>
+
+    <div class="nav-section-label">Tools</div>
+    <a href="#" class="nav-item" data-page="reports" onclick="navigateTo('reports', this)">
+      <i class="fa-solid fa-chart-pie"></i>
+      <span>Reports</span>
+    </a>
+    <a href="#" class="nav-item" data-page="calculator" onclick="navigateTo('calculator', this)">
+      <i class="fa-solid fa-calculator"></i>
+      <span>Calculator</span>
+    </a>
+    <a href="#" class="nav-item" data-page="profile" onclick="navigateTo('profile', this)">
+      <i class="fa-solid fa-user-circle"></i>
+      <span>Profile</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="sidebar-user-card" id="sidebarUserCard">
+      <div class="user-avatar" id="sidebarAvatar">U</div>
+      <div class="user-info">
+        <span class="user-name" id="sidebarUserName">User</span>
+        <span class="user-plan">Free Plan</span>
+      </div>
+    </div>
+    <button class="logout-btn" onclick="handleLogout()" id="logoutBtn">
+      <i class="fa-solid fa-right-from-bracket"></i>
+      <span>Logout</span>
+    </button>
+  </div>
+</aside>
+
+<!-- Main Content -->
+<div class="main-wrapper" id="mainWrapper">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle" onclick="toggleSidebar()">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="page-breadcrumb">
+        <span id="pageTitle">Overview</span>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-search">
+        <i class="fa-solid fa-search"></i>
+        <input type="text" placeholder="Search transactions..." id="globalSearch" oninput="searchTransactions(this.value)" />
+      </div>
+      <button class="icon-btn" id="notifBtn" onclick="toggleNotifications()">
+        <i class="fa-solid fa-bell"></i>
+        <span class="notif-badge" id="notifBadge">3</span>
+      </button>
+      <div class="topbar-user" onclick="navigateTo('profile', null)" id="topbarUser">
+        <div class="user-avatar-sm" id="topbarAvatar">U</div>
+        <span class="user-name-sm" id="topbarUserName">User</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifications Dropdown -->
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-header">
+      <h4>Notifications</h4>
+      <button onclick="clearNotifications()" id="clearNotifBtn">Clear All</button>
+    </div>
+    <div class="notif-list" id="notifList">
+      <div class="notif-item">
+        <div class="notif-icon warning"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <div><p>Food budget 80% used this month</p><span>2 hours ago</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon success"><i class="fa-solid fa-circle-check"></i></div>
+        <div><p>Salary credited successfully</p><span>Yesterday</span></div>
+      </div>
+      <div class="notif-item">
+        <div class="notif-icon info"><i class="fa-solid fa-lightbulb"></i></div>
+        <div><p>You saved 20% more than last month!</p><span>2 days ago</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- === PAGES === -->
+
+  <!-- OVERVIEW PAGE -->
+  <section class="page active" id="page-overview">
+    <div class="page-header">
+      <div>
+        <h1 class="greeting" id="greetingText">Good Morning!</h1>
+        <p class="greeting-sub" id="greetingSub">Here's your financial snapshot for today</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('addTransactionModal')" id="addTransactionBtn">
+        <i class="fa-solid fa-plus"></i> Add Transaction
+      </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+      <div class="summary-card income-card">
+        <div class="card-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+        <div class="card-content">
+          <span class="card-label">Total Income</span>
+          <span class="card-amount" id="totalIncomeDisplay">Rs. 0</span>
+          <span class="card-change positive" id="incomeChange">
+            <i class="fa-solid fa-caret-up"></i> 0% this month
+          </span>
+        </div>
+      </div>
+      <div class="summary-card expense-card">
+        <div class="card-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+        <div class="card-content">
+          <span class="card-label">Total Expenses</span>
+          <span class="card-amount" id="totalExpenseDisplay">Rs. 0</span>
+          <span class="card-change negative" id="expenseChange">
+            <i class="fa-solid fa-caret-down"></i> 0% this month
+          </span>
+        </div>
+      </div>
+      <div class="summary-card balance-card">
+        <div class="card-icon"><i class="fa-solid fa-wallet"></i></div>
+        <div class="card-content">
+          <span class="card-label">Net Balance</span>
+          <span class="card-amount" id="netBalanceDisplay">Rs. 0</span>
+          <span class="card-change" id="balanceStatus">
+            <i class="fa-solid fa-circle-info"></i> Available balance
+          </span>
+        </div>
+      </div>
+      <div class="summary-card savings-card">
+        <div class="card-icon"><i class="fa-solid fa-piggy-bank"></i></div>
+        <div class="card-content">
+          <span class="card-label">Savings Rate</span>
+          <span class="card-amount" id="savingsRateDisplay">0%</span>
+          <span class="card-change" id="savingsChange">
+            <i class="fa-solid fa-chart-simple"></i> Of total income
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Monthly Cash Flow</h3>
+          <select id="cashflowPeriod" class="chart-filter" onchange="updateCashflowChart()">
+            <option value="6">Last 6 Months</option>
+            <option value="12">Last 12 Months</option>
+          </select>
+        </div>
+        <div class="chart-container">
+          <canvas id="cashflowChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header">
+          <h3>Expense Breakdown</h3>
+          <button class="chart-action" onclick="navigateTo('reports', null)" id="viewReportsBtn">View All</button>
+        </div>
+        <div class="chart-container doughnut-wrap">
+          <canvas id="expenseChart"></canvas>
+          <div class="doughnut-center" id="doughnutCenter">
+            <span id="doughnutLabel">Total</span>
+            <strong id="doughnutValue">Rs. 0</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Transactions + Quick Add -->
+    <div class="bottom-grid">
+      <div class="transactions-card">
+        <div class="card-header-row">
+          <h3>Recent Transactions</h3>
+          <a href="#" onclick="navigateTo('expenses', null)" id="viewAllTxBtn">View All</a>
+        </div>
+        <div class="transactions-list" id="recentTransactions">
+          <div class="empty-state">
+            <i class="fa-solid fa-receipt"></i>
+            <p>No transactions yet. Add your first one!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-stats-card">
+        <h3>This Month</h3>
+        <div class="quick-stat-item">
+          <span class="qs-label"><i class="fa-solid fa-utensils"></i> Food</span>
+          <div class="qs-bar-wrap">
+            <div class="qs-bar" id="qsFood" style="width:0%"></div>
+          </div>
+          <span class="qs-amount" id="qsFoodAmt">Rs. 0</span>
+        </div>
+        <div class="quick-stat-item">
+          <span class="qs-label"><i class="fa-solid fa-car"></i> Transport</span>
+          <div class="qs-bar-wrap">
+            <div class="qs-bar" id="qsTransport" style="width:0%; background:var(--accent);"></div>
+          </div>
+          <span class="qs-amount" id="qsTransportAmt">Rs. 0</span>
+        </div>
+        <div class="quick-stat-item">
+          <span class="qs-label"><i class="fa-solid fa-home"></i> Housing</span>
+          <div class="qs-bar-wrap">
+            <div class="qs-bar" id="qsHousing" style="width:0%; background:var(--gold);"></div>
+          </div>
+          <span class="qs-amount" id="qsHousingAmt">Rs. 0</span>
+        </div>
+        <div class="quick-stat-item">
+          <span class="qs-label"><i class="fa-solid fa-gamepad"></i> Entertainment</span>
+          <div class="qs-bar-wrap">
+            <div class="qs-bar" id="qsEntertain" style="width:0%; background:#a855f7;"></div>
+          </div>
+          <span class="qs-amount" id="qsEntertainAmt">Rs. 0</span>
+        </div>
+        <div class="quick-stat-item">
+          <span class="qs-label"><i class="fa-solid fa-bolt"></i> Utilities</span>
+          <div class="qs-bar-wrap">
+            <div class="qs-bar" id="qsUtilities" style="width:0%; background:#06b6d4;"></div>
+          </div>
+          <span class="qs-amount" id="qsUtilitiesAmt">Rs. 0</span>
+        </div>
+        <div class="quick-stat-item">
+          <span class="qs-label"><i class="fa-solid fa-ellipsis"></i> Others</span>
+          <div class="qs-bar-wrap">
+            <div class="qs-bar" id="qsOthers" style="width:0%; background:#64748b;"></div>
+          </div>
+          <span class="qs-amount" id="qsOthersAmt">Rs. 0</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INCOME PAGE -->
+  <section class="page" id="page-income">
+    <div class="page-header">
+      <div>
+        <h1>Income Manager</h1>
+        <p>Track all your income sources</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('addIncomeModal')" id="addIncomeBtn">
+        <i class="fa-solid fa-plus"></i> Add Income
+      </button>
+    </div>
+    <div class="income-summary-bar">
+      <div class="isb-item">
+        <span>This Month</span>
+        <strong id="incomeThisMonth">Rs. 0</strong>
+      </div>
+      <div class="isb-item">
+        <span>Last Month</span>
+        <strong id="incomeLastMonth">Rs. 0</strong>
+      </div>
+      <div class="isb-item">
+        <span>This Year</span>
+        <strong id="incomeThisYear">Rs. 0</strong>
+      </div>
+      <div class="isb-item">
+        <span>Avg Monthly</span>
+        <strong id="incomeAvgMonthly">Rs. 0</strong>
+      </div>
+    </div>
+    <div class="data-table-card">
+      <div class="table-toolbar">
+        <input type="text" placeholder="Search income..." id="incomeSearch" class="table-search" oninput="filterTable('income', this.value)" />
+        <select id="incomeFilterCat" class="table-filter" onchange="filterTable('income', '')">
+          <option value="">All Categories</option>
+          <option value="Salary">Salary</option>
+          <option value="Freelance">Freelance</option>
+          <option value="Business">Business</option>
+          <option value="Investment">Investment</option>
+          <option value="Rental">Rental</option>
+          <option value="Other">Other</option>
+        </select>
+        <button class="export-btn" onclick="exportToCSV('income')" id="exportIncomeBtn">
+          <i class="fa-solid fa-download"></i> Export CSV
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="incomeTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Source / Description</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="incomeTbody">
+            <tr class="empty-row">
+              <td colspan="5">
+                <div class="empty-state">
+                  <i class="fa-solid fa-hand-holding-dollar"></i>
+                  <p>No income recorded yet. Start by adding your salary!</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPENSES PAGE -->
+  <section class="page" id="page-expenses">
+    <div class="page-header">
+      <div>
+        <h1>Expense Tracker</h1>
+        <p>Monitor where your money goes</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('addExpenseModal')" id="addExpenseBtn">
+        <i class="fa-solid fa-plus"></i> Add Expense
+      </button>
+    </div>
+    <div class="income-summary-bar">
+      <div class="isb-item expense-sum">
+        <span>This Month</span>
+        <strong id="expThisMonth">Rs. 0</strong>
+      </div>
+      <div class="isb-item expense-sum">
+        <span>Last Month</span>
+        <strong id="expLastMonth">Rs. 0</strong>
+      </div>
+      <div class="isb-item expense-sum">
+        <span>Largest Category</span>
+        <strong id="expLargestCat">-</strong>
+      </div>
+      <div class="isb-item expense-sum">
+        <span>Avg Daily Spend</span>
+        <strong id="expAvgDaily">Rs. 0</strong>
+      </div>
+    </div>
+    <div class="data-table-card">
+      <div class="table-toolbar">
+        <input type="text" placeholder="Search expenses..." id="expenseSearch" class="table-search" oninput="filterTable('expense', this.value)" />
+        <select id="expenseFilterCat" class="table-filter" onchange="filterTable('expense', '')">
+          <option value="">All Categories</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Housing">Housing</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Utilities">Utilities</option>
+          <option value="Healthcare">Healthcare</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Education">Education</option>
+          <option value="Other">Other</option>
+        </select>
+        <button class="export-btn" onclick="exportToCSV('expense')" id="exportExpenseBtn">
+          <i class="fa-solid fa-download"></i> Export CSV
+        </button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="expenseTable">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Amount</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="expenseTbody">
+            <tr class="empty-row">
+              <td colspan="5">
+                <div class="empty-state">
+                  <i class="fa-solid fa-receipt"></i>
+                  <p>No expenses recorded yet.</p>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- BUDGET PAGE -->
+  <section class="page" id="page-budget">
+    <div class="page-header">
+      <div>
+        <h1>Budget Planner</h1>
+        <p>Set category budgets and stay on track</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('addBudgetModal')" id="addBudgetBtn">
+        <i class="fa-solid fa-plus"></i> Set Budget
+      </button>
+    </div>
+    <div class="budget-grid" id="budgetGrid">
+      <div class="empty-state full-width">
+        <i class="fa-solid fa-sliders"></i>
+        <p>No budgets set yet. Create your first budget!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GOALS PAGE -->
+  <section class="page" id="page-goals">
+    <div class="page-header">
+      <div>
+        <h1>Savings Goals</h1>
+        <p>Track your financial milestones</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('addGoalModal')" id="addGoalBtn">
+        <i class="fa-solid fa-plus"></i> New Goal
+      </button>
+    </div>
+    <div class="goals-grid" id="goalsGrid">
+      <div class="empty-state full-width">
+        <i class="fa-solid fa-bullseye"></i>
+        <p>No savings goals yet. Set one now!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVESTMENTS PAGE -->
+  <section class="page" id="page-investments">
+    <div class="page-header">
+      <div>
+        <h1>Investments</h1>
+        <p>Track your investment portfolio</p>
+      </div>
+      <button class="primary-btn" onclick="openModal('addInvestmentModal')" id="addInvestmentBtn">
+        <i class="fa-solid fa-plus"></i> Add Investment
+      </button>
+    </div>
+    <div class="investments-grid" id="investmentsGrid">
+      <div class="empty-state full-width">
+        <i class="fa-solid fa-coins"></i>
+        <p>No investments tracked yet.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- REPORTS PAGE -->
+  <section class="page" id="page-reports">
+    <div class="page-header">
+      <div>
+        <h1>Financial Reports</h1>
+        <p>Deep dive into your financial health</p>
+      </div>
+      <button class="export-btn" onclick="exportFullReport()" id="exportFullBtn">
+        <i class="fa-solid fa-file-export"></i> Export Report
+      </button>
+    </div>
+    <div class="reports-grid">
+      <div class="chart-card full-width">
+        <div class="chart-header">
+          <h3>Yearly Income vs Expense</h3>
+          <select id="reportYear" class="chart-filter" onchange="updateReportChart()">
+          </select>
+        </div>
+        <div class="chart-container" style="height:320px;">
+          <canvas id="reportBarChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>Category Distribution</h3></div>
+        <div class="chart-container">
+          <canvas id="reportPieChart"></canvas>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-header"><h3>Savings Trend</h3></div>
+        <div class="chart-container">
+          <canvas id="savingsTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR PAGE -->
+  <section class="page" id="page-calculator">
+    <div class="page-header">
+      <div>
+        <h1>Finance Calculator</h1>
+        <p>EMI, SIP, Investment returns and more</p>
+      </div>
+    </div>
+    <div class="calc-tabs">
+      <button class="calc-tab-btn active" onclick="switchCalcTab('emi', this)" id="emiTabBtn">EMI Calculator</button>
+      <button class="calc-tab-btn" onclick="switchCalcTab('sip', this)" id="sipTabBtn">SIP Calculator</button>
+      <button class="calc-tab-btn" onclick="switchCalcTab('savings', this)" id="savingsTabBtn">Savings Calculator</button>
+    </div>
+
+    <!-- EMI -->
+    <div class="calc-panel active" id="emiPanel">
+      <div class="calc-card">
+        <h3>EMI Calculator</h3>
+        <div class="calc-form">
+          <div class="calc-input-group">
+            <label>Loan Amount (Rs.)</label>
+            <input type="number" id="emiPrincipal" placeholder="500000" oninput="calcEMI()" />
+          </div>
+          <div class="calc-input-group">
+            <label>Annual Interest Rate (%)</label>
+            <input type="number" id="emiRate" placeholder="8.5" step="0.1" oninput="calcEMI()" />
+          </div>
+          <div class="calc-input-group">
+            <label>Loan Tenure (Months)</label>
+            <input type="number" id="emiTenure" placeholder="60" oninput="calcEMI()" />
+          </div>
+        </div>
+        <div class="calc-result" id="emiResult" style="display:none;">
+          <div class="result-item"><span>Monthly EMI</span><strong id="emiMonthly">-</strong></div>
+          <div class="result-item"><span>Total Amount</span><strong id="emiTotal">-</strong></div>
+          <div class="result-item"><span>Total Interest</span><strong id="emiInterest">-</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIP -->
+    <div class="calc-panel" id="sipPanel">
+      <div class="calc-card">
+        <h3>SIP Calculator</h3>
+        <div class="calc-form">
+          <div class="calc-input-group">
+            <label>Monthly Investment (Rs.)</label>
+            <input type="number" id="sipAmount" placeholder="5000" oninput="calcSIP()" />
+          </div>
+          <div class="calc-input-group">
+            <label>Expected Annual Return (%)</label>
+            <input type="number" id="sipReturn" placeholder="12" step="0.1" oninput="calcSIP()" />
+          </div>
+          <div class="calc-input-group">
+            <label>Time Period (Years)</label>
+            <input type="number" id="sipYears" placeholder="10" oninput="calcSIP()" />
+          </div>
+        </div>
+        <div class="calc-result" id="sipResult" style="display:none;">
+          <div class="result-item"><span>Total Invested</span><strong id="sipInvested">-</strong></div>
+          <div class="result-item"><span>Estimated Returns</span><strong id="sipReturns">-</strong></div>
+          <div class="result-item"><span>Total Value</span><strong id="sipTotal">-</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Savings -->
+    <div class="calc-panel" id="savingsPanel">
+      <div class="calc-card">
+        <h3>Savings Goal Calculator</h3>
+        <div class="calc-form">
+          <div class="calc-input-group">
+            <label>Target Amount (Rs.)</label>
+            <input type="number" id="sgTarget" placeholder="100000" oninput="calcSavingsGoal()" />
+          </div>
+          <div class="calc-input-group">
+            <label>Current Savings (Rs.)</label>
+            <input type="number" id="sgCurrent" placeholder="10000" oninput="calcSavingsGoal()" />
+          </div>
+          <div class="calc-input-group">
+            <label>Target Date</label>
+            <input type="date" id="sgDate" oninput="calcSavingsGoal()" />
+          </div>
+        </div>
+        <div class="calc-result" id="sgResult" style="display:none;">
+          <div class="result-item"><span>Months Remaining</span><strong id="sgMonths">-</strong></div>
+          <div class="result-item"><span>Monthly Savings Needed</span><strong id="sgMonthly">-</strong></div>
+          <div class="result-item"><span>Amount Remaining</span><strong id="sgRemaining">-</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROFILE PAGE -->
+  <section class="page" id="page-profile">
+    <div class="page-header">
+      <div>
+        <h1>My Profile</h1>
+        <p>Manage your account settings</p>
+      </div>
+    </div>
+    <div class="profile-layout">
+      <div class="profile-card">
+        <div class="profile-avatar-large" id="profileAvatarLarge">U</div>
+        <h2 id="profileName">User</h2>
+        <p id="profileEmail">email@example.com</p>
+        <p id="profilePhone">-</p>
+        <div class="profile-badges">
+          <span class="badge"><i class="fa-solid fa-star"></i> Free Plan</span>
+          <span class="badge green" id="memberSince">Member Since 2024</span>
+        </div>
+        <button class="primary-btn mt-20" onclick="openModal('editProfileModal')" id="editProfileBtn">
+          <i class="fa-solid fa-pen"></i> Edit Profile
+        </button>
+      </div>
+      <div class="profile-settings">
+        <div class="settings-section">
+          <h3>Account Information</h3>
+          <div class="settings-row">
+            <span>Full Name</span>
+            <strong id="setName">-</strong>
+          </div>
+          <div class="settings-row">
+            <span>Email</span>
+            <strong id="setEmail">-</strong>
+          </div>
+          <div class="settings-row">
+            <span>Phone</span>
+            <strong id="setPhone">-</strong>
+          </div>
+          <div class="settings-row">
+            <span>Currency</span>
+            <strong id="setCurrency">INR</strong>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>Financial Summary</h3>
+          <div class="settings-row">
+            <span>Total Transactions</span>
+            <strong id="totalTransactions">0</strong>
+          </div>
+          <div class="settings-row">
+            <span>Total Income Recorded</span>
+            <strong id="totalIncomeRecorded">Rs. 0</strong>
+          </div>
+          <div class="settings-row">
+            <span>Total Expenses Recorded</span>
+            <strong id="totalExpensesRecorded">Rs. 0</strong>
+          </div>
+          <div class="settings-row">
+            <span>Active Goals</span>
+            <strong id="activeGoals">0</strong>
+          </div>
+        </div>
+        <div class="settings-section danger-zone">
+          <h3>Danger Zone</h3>
+          <button class="danger-btn" onclick="confirmClearData()" id="clearDataBtn">
+            <i class="fa-solid fa-trash"></i> Clear All Financial Data
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div><!-- end main-wrapper -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Transaction Modal -->
+<div class="modal-overlay" id="addTransactionModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-plus-circle"></i> Add Transaction</h3>
+      <button class="modal-close" onclick="closeModal('addTransactionModal')" id="closeAddTx"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tabs">
+        <button class="modal-tab active" onclick="switchModalTab('txIncome', this)" id="txIncomeTab">Income</button>
+        <button class="modal-tab" onclick="switchModalTab('txExpense', this)" id="txExpenseTab">Expense</button>
+      </div>
+      <div id="txIncome">
+        <form onsubmit="submitTransaction(event, 'income')">
+          <div class="modal-input-group">
+            <label>Description / Source</label>
+            <input type="text" id="txIncomeDesc" placeholder="e.g., Monthly Salary, Freelance Project" required />
+          </div>
+          <div class="modal-row">
+            <div class="modal-input-group">
+              <label>Amount (Rs.)</label>
+              <input type="number" id="txIncomeAmount" placeholder="0.00" step="0.01" min="0.01" required />
+            </div>
+            <div class="modal-input-group">
+              <label>Category</label>
+              <select id="txIncomeCat">
+                <option>Salary</option>
+                <option>Freelance</option>
+                <option>Business</option>
+                <option>Investment</option>
+                <option>Rental</option>
+                <option>Gift</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-input-group">
+            <label>Date</label>
+            <input type="date" id="txIncomeDate" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Notes (Optional)</label>
+            <textarea id="txIncomeNotes" placeholder="Any additional details..."></textarea>
+          </div>
+          <button type="submit" class="modal-submit-btn" id="submitTxIncome">Add Income</button>
+        </form>
+      </div>
+      <div id="txExpense" style="display:none;">
+        <form onsubmit="submitTransaction(event, 'expense')">
+          <div class="modal-input-group">
+            <label>Description</label>
+            <input type="text" id="txExpenseDesc" placeholder="e.g., Groceries, Electricity Bill" required />
+          </div>
+          <div class="modal-row">
+            <div class="modal-input-group">
+              <label>Amount (Rs.)</label>
+              <input type="number" id="txExpenseAmount" placeholder="0.00" step="0.01" min="0.01" required />
+            </div>
+            <div class="modal-input-group">
+              <label>Category</label>
+              <select id="txExpenseCat">
+                <option>Food</option>
+                <option>Transport</option>
+                <option>Housing</option>
+                <option>Entertainment</option>
+                <option>Utilities</option>
+                <option>Healthcare</option>
+                <option>Shopping</option>
+                <option>Education</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-input-group">
+            <label>Date</label>
+            <input type="date" id="txExpenseDate" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Payment Method</label>
+            <select id="txExpensePayment">
+              <option>Cash</option>
+              <option>UPI</option>
+              <option>Credit Card</option>
+              <option>Debit Card</option>
+              <option>Net Banking</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="modal-input-group">
+            <label>Notes (Optional)</label>
+            <textarea id="txExpenseNotes" placeholder="Any additional details..."></textarea>
+          </div>
+          <button type="submit" class="modal-submit-btn expense-submit" id="submitTxExpense">Add Expense</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Income Modal -->
+<div class="modal-overlay" id="addIncomeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-arrow-trend-up"></i> Add Income</h3>
+      <button class="modal-close" onclick="closeModal('addIncomeModal')" id="closeAddIncome"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="submitTransaction(event, 'income')">
+        <div class="modal-input-group">
+          <label>Description / Source</label>
+          <input type="text" id="incomeDesc" placeholder="e.g., Monthly Salary" required />
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Amount (Rs.)</label>
+            <input type="number" id="incomeAmount" placeholder="0.00" step="0.01" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Category</label>
+            <select id="incomeCat">
+              <option>Salary</option>
+              <option>Freelance</option>
+              <option>Business</option>
+              <option>Investment</option>
+              <option>Rental</option>
+              <option>Gift</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Date</label>
+            <input type="date" id="incomeDate" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Recurring?</label>
+            <select id="incomeRecurring">
+              <option value="no">No</option>
+              <option value="monthly">Monthly</option>
+              <option value="weekly">Weekly</option>
+              <option value="yearly">Yearly</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-input-group">
+          <label>Notes (Optional)</label>
+          <textarea id="incomeNotes" placeholder="Any details..."></textarea>
+        </div>
+        <button type="submit" class="modal-submit-btn" id="submitIncome">Add Income</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Expense Modal -->
+<div class="modal-overlay" id="addExpenseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-arrow-trend-down"></i> Add Expense</h3>
+      <button class="modal-close" onclick="closeModal('addExpenseModal')" id="closeAddExpense"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="submitTransaction(event, 'expense')">
+        <div class="modal-input-group">
+          <label>Description</label>
+          <input type="text" id="expenseDesc" placeholder="e.g., Grocery Shopping" required />
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Amount (Rs.)</label>
+            <input type="number" id="expenseAmount" placeholder="0.00" step="0.01" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Category</label>
+            <select id="expenseCat">
+              <option>Food</option>
+              <option>Transport</option>
+              <option>Housing</option>
+              <option>Entertainment</option>
+              <option>Utilities</option>
+              <option>Healthcare</option>
+              <option>Shopping</option>
+              <option>Education</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Date</label>
+            <input type="date" id="expenseDate" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Payment Method</label>
+            <select id="expensePayment">
+              <option>Cash</option>
+              <option>UPI</option>
+              <option>Credit Card</option>
+              <option>Debit Card</option>
+              <option>Net Banking</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-input-group">
+          <label>Notes (Optional)</label>
+          <textarea id="expenseNotes" placeholder="Any details..."></textarea>
+        </div>
+        <button type="submit" class="modal-submit-btn expense-submit" id="submitExpense">Add Expense</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Budget Modal -->
+<div class="modal-overlay" id="addBudgetModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-sliders"></i> Set Budget</h3>
+      <button class="modal-close" onclick="closeModal('addBudgetModal')" id="closeAddBudget"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="submitBudget(event)">
+        <div class="modal-input-group">
+          <label>Category</label>
+          <select id="budgetCat" required>
+            <option value="">Select Category</option>
+            <option>Food</option>
+            <option>Transport</option>
+            <option>Housing</option>
+            <option>Entertainment</option>
+            <option>Utilities</option>
+            <option>Healthcare</option>
+            <option>Shopping</option>
+            <option>Education</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="modal-input-group">
+          <label>Monthly Budget (Rs.)</label>
+          <input type="number" id="budgetAmount" placeholder="5000" required />
+        </div>
+        <div class="modal-input-group">
+          <label>Alert When (%)</label>
+          <select id="budgetAlert">
+            <option value="70">70% used</option>
+            <option value="80" selected>80% used</option>
+            <option value="90">90% used</option>
+            <option value="100">100% used</option>
+          </select>
+        </div>
+        <button type="submit" class="modal-submit-btn" id="submitBudget">Set Budget</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Goal Modal -->
+<div class="modal-overlay" id="addGoalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-bullseye"></i> New Savings Goal</h3>
+      <button class="modal-close" onclick="closeModal('addGoalModal')" id="closeAddGoal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="submitGoal(event)">
+        <div class="modal-input-group">
+          <label>Goal Name</label>
+          <input type="text" id="goalName" placeholder="e.g., Emergency Fund, New Car" required />
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Target Amount (Rs.)</label>
+            <input type="number" id="goalTarget" placeholder="50000" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Current Savings (Rs.)</label>
+            <input type="number" id="goalCurrent" placeholder="0" />
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Target Date</label>
+            <input type="date" id="goalDate" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Goal Icon</label>
+            <select id="goalIcon">
+              <option value="fa-car">Car</option>
+              <option value="fa-house">House</option>
+              <option value="fa-plane">Travel</option>
+              <option value="fa-graduation-cap">Education</option>
+              <option value="fa-ring">Wedding</option>
+              <option value="fa-laptop">Gadget</option>
+              <option value="fa-shield-halved">Emergency Fund</option>
+              <option value="fa-star">Other</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="modal-submit-btn" id="submitGoal">Create Goal</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Add Investment Modal -->
+<div class="modal-overlay" id="addInvestmentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-coins"></i> Add Investment</h3>
+      <button class="modal-close" onclick="closeModal('addInvestmentModal')" id="closeAddInvestment"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="submitInvestment(event)">
+        <div class="modal-input-group">
+          <label>Investment Name</label>
+          <input type="text" id="investName" placeholder="e.g., NIFTY50 Index Fund" required />
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Type</label>
+            <select id="investType">
+              <option>Mutual Fund</option>
+              <option>Stocks</option>
+              <option>Fixed Deposit</option>
+              <option>PPF</option>
+              <option>Gold</option>
+              <option>Real Estate</option>
+              <option>Crypto</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="modal-input-group">
+            <label>Invested Amount (Rs.)</label>
+            <input type="number" id="investAmount" placeholder="10000" required />
+          </div>
+        </div>
+        <div class="modal-row">
+          <div class="modal-input-group">
+            <label>Current Value (Rs.)</label>
+            <input type="number" id="investCurrent" placeholder="10000" required />
+          </div>
+          <div class="modal-input-group">
+            <label>Start Date</label>
+            <input type="date" id="investDate" required />
+          </div>
+        </div>
+        <button type="submit" class="modal-submit-btn" id="submitInvestment">Add Investment</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Profile Modal -->
+<div class="modal-overlay" id="editProfileModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-pen"></i> Edit Profile</h3>
+      <button class="modal-close" onclick="closeModal('editProfileModal')" id="closeEditProfile"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <form onsubmit="saveProfile(event)">
+        <div class="modal-input-group">
+          <label>Full Name</label>
+          <input type="text" id="editName" required />
+        </div>
+        <div class="modal-input-group">
+          <label>Phone Number</label>
+          <input type="tel" id="editPhone" />
+        </div>
+        <div class="modal-input-group">
+          <label>Preferred Currency</label>
+          <select id="editCurrency">
+            <option value="INR">Rs. INR</option>
+            <option value="USD">$ USD</option>
+            <option value="EUR">Euro EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="AED">AED</option>
+          </select>
+        </div>
+        <button type="submit" class="modal-submit-btn" id="saveProfileBtn">Save Changes</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal small-modal">
+    <div class="modal-header">
+      <h3><i class="fa-solid fa-triangle-exclamation"></i> Confirm Action</h3>
+      <button class="modal-close" onclick="closeModal('confirmModal')" id="closeConfirmModal"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmText">Are you sure?</p>
+      <div class="confirm-btns">
+        <button class="cancel-btn" onclick="closeModal('confirmModal')" id="cancelConfirmBtn">Cancel</button>
+        <button class="danger-btn" id="confirmActionBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer"></div>
+
+<script src="js/tracker.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/charts.js"></script>
+</body>
+</html>
